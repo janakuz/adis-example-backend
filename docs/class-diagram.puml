@@ -1,0 +1,134 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+' --- SYSTEM MANAGERS & CONTROLLERS (Logic in RAM) ---
+class AudioPlayer {
+    - volume : int
+    - isPlaying : boolean
+    - currentPosition : int
+    + play(track : Track) : void
+    + pause() : void
+    + toggleShuffle() : void
+    + togglerepeat() : void
+    + markPlayed(track: Track) : void
+    + setVolume(level : int) : void
+}
+
+class StorageScanner {
+    + scanDirectory(folderPath : String) : List<Track>
+    - extractID3Tags(filePath : String) : Track
+    - extractAlbumAndArtist(filePath : String) : void
+}
+
+
+class MetadataEnricher {
+  + getAlbumMetadata(album: String, artist: String): Album
+  + getArtistMetadata(album: String, artist: String): Artist
+  - updateDBArtist(artist: Artist): void 
+  - updateDBAlbum(album: Album): void 
+}
+
+class PlaylistSequencer {
+    + computeOptimalOrder(p : Playlist, u : User) : List<String>
+    - verifyPremiumSession(u : User) : boolean
+}
+
+class AudioAnalytics {
+    + getAnalytics(tracks: List<Track>) : List<int>
+}
+
+class RecommendationEngine {
+    + getSimilarAlbums(album : Album) : List<Album>
+    - getFullHistory() : List<Album>
+    - saveSimilar(similarAlbums: List<Album>, album: Album) : void
+}
+
+
+class MetadataManager {
+    + updateArtist(artist : Artist) : Artist
+    + updateAlbum(album : Album) : Album
+    + updateTrack(track : Track) : Track
+    + deleteArtist(artist : Artist) : void
+    + deleteAlbum(album : Album) : void
+    + deleteTrack(track : Track) : void
+}
+
+
+class PlaylistManager {
+    + createPlaylist(name : String) : Playlist
+    + updatePlaylist(p: Playlist) : Playlist
+    + deletePlaylist(p: Playlist) : void
+    + reorderPlaylist(p : Playlist, tracks: List<String>): void
+    + addTrackToPlaylist(p : Playlist, t : Track) : void
+    + removeTrackFromPlaylist(p : Playlist, t: Track) : void
+    + requestSmartSequence(p : Playlist) : void
+}
+
+' --- CORE DATA ENTITIES (Mirrors Object Snapshots) ---
+class User {
+    + google_account_id : String
+    + device_id : String
+    + subscription_status : boolean
+    + token_expiration : long
+}
+
+class PlaylistTrack {
+    + sequence_order : int
+}
+
+class ListeningHistory {
+    + history_id : String
+    + timestamp : long
+    + listened_duration_seconds : int
+}
+
+class AlbumRecommendation {
+    + similarity_score : float
+    + link : String
+    + is_clicked : boolean</b></color>
+    + display_count: int</b></color>
+}
+
+class ServerRecommendationLog {
+    + recommendation_id : String
+    + source_album_mbid : String
+    + recommended_album_mbid : String
+    + link: String
+    + similarity_score : float
+    + is_clicked : boolean
+    + display_count : int
+}
+
+' --- RUNTIME COUPLING & BEHAVIOR (Arrows) ---
+PlaylistSequencer ..> AudioAnalytics : "<<use>> calls for DSP features"
+PlaylistSequencer ..> User : "authenticates session via"
+RecommendationEngine ..> AlbumRecommendation : "populates similarity indexes for"
+StorageScanner ..> Track : "reads files and instantiates"
+MetadataEnricher ..> Artist : "retrieves external metadata"
+MetadataEnricher ..> Album : "retrieves external metadata"
+PlaylistManager ..> PlaylistSequencer : "delegates calculation to"
+PlaylistManager ..> AudioPlayer : "updates active play queue for"
+PlaylistManager ..> Playlist : "manages"
+
+MetadataManager ..> Artist : "updates info"
+MetadataManager ..> Album : "updates info"
+MetadataManager ..> Track : "updates info"
+AudioPlayer ..> ListeningHistory : "<<create>> instantiates log event"
+
+' --- STRUCTURAL ENCAPSULATION & REUSE ---
+AudioPlayer --> Track : "currently decoding"
+Album "1" *-- "many" Track : "contains audio tracks of"
+Playlist "1" *-- "many" PlaylistTrack : "manages"
+PlaylistTrack "many" o-- "1" Track : "references"
+ListeningHistory "many" o-- "1" Track : "logs playback event of"
+
+Artist "1" *-- "many" ArtistAlbum
+ArtistAlbum "many" o-- "1" Album
+
+' Self-referencing link for the album recommendations map
+AlbumRecommendation "many" o-- "2" Album : "cross-references target metadata between"
+
+User "1" -- "many" ServerRecommendationLog : "tracks analytics events for"
+
+@enduml

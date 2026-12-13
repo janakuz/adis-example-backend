@@ -1,0 +1,19 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+.vscode/
+
+# Environment variables & secrets (CRITICAL)
+.env
+.env.*
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/

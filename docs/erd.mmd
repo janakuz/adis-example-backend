@@ -1,0 +1,32 @@
+erDiagram
+    %% Серверска табела на твојот компјутер
+    USER_SUBSCRIPTION {
+        string google_account_id PK
+        string device_id
+        string subscription_status
+        string token_expiration
+    }
+
+    TRANSACTION_LOG {
+        string transaction_id PK
+        string google_account_id FK
+        float amount_paid "e.g., 4.99"
+        string payment_status "SUCCESS / REFUNDED"
+        string transaction_timestamp
+    }
+
+    RECOMMENDED_ALBUMS_SERVER {
+        string id PK
+        string album_mbid 
+        string recommended_album_mbid
+        float similarity_score
+        string link
+        boolean is_clicked
+        int display_count
+    }
+
+    USER_SUBSCRIPTION ||--o{ RECOMMENDED_ALBUMS_SERVER : "interaction with recommendations"
+
+    USER_SUBSCRIPTION ||--o{ TRANSACTION_LOG : "payment"
+
+
