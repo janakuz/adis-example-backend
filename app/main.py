@@ -27,7 +27,7 @@ app = FastAPI(
 @app.get("/health")
 def health_check() -> Dict[str, str]:
     """Health check endpoint returning service status."""
-    return {"status": "ok"}
+    return {"check": "ok"}
 
 
 @app.post(
